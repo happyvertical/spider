@@ -1,5 +1,12 @@
 # @happyvertical/spider
 
+## 1.1.14
+
+### Patch Changes
+
+- 43dabed: Update `happy-dom` to 21, `crawlee` to 3.18.4 and the `undici` floor to 8.12.2
+  to pick up patched releases.
+
 ## 1.1.13
 
 ### Patch Changes
