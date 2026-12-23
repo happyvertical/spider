@@ -50,6 +50,44 @@ describe('link utilities', () => {
     ]);
   });
 
+  it('reads links in templates, SVG and nested markup', () => {
+    const links = extractHtmlLinks(
+      `<template><a href="/template">In <b>template</b></a></template>
+       <svg><a xlink:href="/svg"><text>In SVG</text></a></svg>
+       <!-- <a href="/comment">Comment</a> -->
+       <a href="">Empty</a><a>No href</a>
+       <a href="/amp?a=1&amp;b=2">A &amp; B<!-- hidden --></a>`,
+      'https://example.com/',
+    );
+
+    expect(links.map(({ href, text }) => [href, text])).toEqual([
+      ['https://example.com/template', 'In template'],
+      ['https://example.com/svg', 'In SVG'],
+      ['https://example.com/amp?a=1&b=2', 'A & B'],
+    ]);
+  });
+
+  it('handles deeply nested markup inside a link', () => {
+    const links = extractHtmlLinks(
+      `<a href="/deep">${'<b>'.repeat(20_000)}deep</a>`,
+      'https://example.com/',
+    );
+
+    expect(links[0]).toMatchObject({
+      href: 'https://example.com/deep',
+      text: 'deep',
+    });
+  });
+
+  it('handles unpaired surrogates in the input', () => {
+    const links = extractHtmlLinks(
+      '<a href="/ok">\udc00\udc00</a>',
+      'https://example.com/',
+    );
+
+    expect(links[0]?.href).toBe('https://example.com/ok');
+  });
+
   it('extracts browser links with metadata and de-duplicates hrefs', async () => {
     const window = new Window();
     window.document.body.innerHTML = `

@@ -55,7 +55,7 @@ export class Crawl4aiAdapter implements SpiderAdapter {
   }
 
   /**
-   * Extract links from crawl4ai response or fallback to cheerio
+   * Extract links from crawl4ai response or fallback to HTML parsing
    */
   private extractLinks(
     response: Crawl4aiResponse,
@@ -104,7 +104,7 @@ export class Crawl4aiAdapter implements SpiderAdapter {
       }
     }
 
-    // Fallback to cheerio extraction
+    // Fallback to HTML extraction
     return extractHtmlLinks(html, baseUrl);
   }
 

@@ -51,11 +51,11 @@ export default defineConfig({
         'inspector',
 
         // External dependencies - don't bundle these
-        'cheerio',
         'cloakbrowser',
         'cloakbrowser/human',
         'crawlee',
         'happy-dom',
+        'parse5',
         'playwright',
         'undici',
 

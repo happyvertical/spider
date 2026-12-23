@@ -1,7 +1,7 @@
 {
   "name": "@happyvertical/spider",
   "version": "1.1.14",
-  "description": "Lightweight web scraping and HTML content extraction using cheerio, happy-dom, and undici for high-performance server-side operations",
+  "description": "Lightweight web scraping and HTML content extraction using parse5, happy-dom, and undici for high-performance server-side operations",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -64,9 +64,9 @@
   "dependencies": {
     "@happyvertical/cache": "^0.80.0",
     "@happyvertical/utils": "^0.80.0",
-    "cheerio": "^1.2.0",
     "crawlee": "^3.18.4",
     "happy-dom": "^21.0.4",
+    "parse5": "^8.1.1",
     "playwright": "~1.61.1",
     "undici": "^8.12.2"
   },
