@@ -16,7 +16,7 @@ DOM-normalized pages, browser-rendered pages, and hosted crawl4ai extraction.
 
 The `@happyvertical/spider` package provides a standardized interface for fetching and parsing web content through multiple adapters:
 
-- **Simple**: Fast HTTP requests with cheerio parsing (best for static content)
+- **Simple**: Fast HTTP requests with parse5 parsing (best for static content)
 - **DOM**: HTML processing with happy-dom for complex pages
 - **Crawlee**: Full browser automation with Playwright (best for dynamic/JavaScript-heavy content)
 - **Crawl4ai**: Remote crawl4ai service adapter for hosted browser extraction
@@ -108,7 +108,7 @@ console.log(page.links);    // Extracted links
 
 ### Simple Adapter (Fast HTTP)
 
-Best for static HTML content where speed is critical. Uses undici for HTTP requests and cheerio for parsing.
+Best for static HTML content where speed is critical. Uses undici for HTTP requests and parse5 for parsing.
 
 ```typescript
 const spider = await getSpider({
@@ -398,7 +398,7 @@ import * as cheerio from 'cheerio';
 const spider = await getSpider({ adapter: 'simple' });
 const page = await spider.fetch('https://news.example.com/article');
 
-// Parse with cheerio
+// Parse with cheerio (install it separately: pnpm add cheerio)
 const $ = cheerio.load(page.content);
 
 const article = {
@@ -755,6 +755,7 @@ import * as cheerio from 'cheerio';
 const spider = await getSpider({ adapter: 'simple' });
 const page = await spider.fetch('https://news.example.com/article');
 
+// Install cheerio separately: pnpm add cheerio
 const $ = cheerio.load(page.content);
 const articleText = $('article').text();
 
@@ -861,7 +862,7 @@ const page = await spider.fetch('https://example.com');
 
 - **@happyvertical/cache** - Caching infrastructure
 - **@happyvertical/utils** - Utility functions, error types, validation
-- **cheerio** - Server-side HTML parsing (jQuery-like API)
+- **parse5** - HTML parsing for link extraction
 - **happy-dom** - Lightweight DOM implementation for HTML processing
 - **undici** - High-performance HTTP client for Node.js
 - **crawlee** - Web scraping and browser automation framework

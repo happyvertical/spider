@@ -25,7 +25,7 @@
  *
  * ## Spider Adapters
  * Different fetching mechanisms (HOW to fetch):
- * - **Simple**: Fast HTTP requests with cheerio parsing
+ * - **Simple**: Fast HTTP requests with parse5 parsing
  * - **DOM**: HTML processing with happy-dom for complex pages
  * - **Crawlee**: Full browser automation with Playwright
  * - **Crawl4ai**: Remote crawl4ai service with optional markdown output

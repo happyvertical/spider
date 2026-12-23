@@ -18,7 +18,7 @@ import type {
 
 /**
  * DOM processing adapter for fetching and normalizing web pages
- * Uses happy-dom to process HTML and cheerio for parsing
+ * Uses happy-dom to process HTML and parse5 for parsing
  */
 export class DomAdapter implements SpiderAdapter {
   private cacheManager: CacheManager;

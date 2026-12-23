@@ -1,5 +1,10 @@
-import * as cheerio from 'cheerio';
+import { type DefaultTreeAdapterTypes, parse } from 'parse5';
 import type { Link } from './types';
+
+interface ParsedAnchor {
+  attributes: Map<string, string>;
+  text: string;
+}
 
 function splitClasses(value?: string): string[] | undefined {
   const classes = value?.split(/\s+/).filter((className) => className.trim());
@@ -14,35 +19,99 @@ export function resolveHref(href: string, baseUrl: string): string {
   }
 }
 
+/**
+ * Collect `<a href>` elements in document order, with their attributes and text.
+ *
+ * Walks the tree with an explicit stack and builds the document text once, so
+ * deeply nested pages neither overflow the call stack nor take quadratic time.
+ */
+function parseAnchors(html: string): ParsedAnchor[] {
+  const found: {
+    attributes: Map<string, string>;
+    start: number;
+    end: number;
+  }[] = [];
+  const text: string[] = [];
+  let textLength = 0;
+  const stack: (DefaultTreeAdapterTypes.Node | (() => void))[] = [parse(html)];
+
+  while (stack.length > 0) {
+    const item = stack.pop();
+
+    if (!item) {
+      continue;
+    }
+
+    if (typeof item === 'function') {
+      item();
+      continue;
+    }
+
+    if ('value' in item) {
+      text.push(item.value);
+      textLength += item.value.length;
+      continue;
+    }
+
+    if ('tagName' in item && item.tagName === 'a') {
+      const attributes = new Map(
+        item.attrs.map(({ name, value }) => [name, value]),
+      );
+
+      if (attributes.has('href')) {
+        const anchor = { attributes, start: textLength, end: textLength };
+        found.push(anchor);
+        stack.push(() => {
+          anchor.end = textLength;
+        });
+      }
+    }
+
+    // Template contents live in a separate fragment, not in childNodes.
+    const parent = 'content' in item ? item.content : item;
+
+    if ('childNodes' in parent) {
+      for (let index = parent.childNodes.length - 1; index >= 0; index -= 1) {
+        stack.push(parent.childNodes[index]);
+      }
+    }
+  }
+
+  const documentText = text.join('');
+
+  return found.map(({ attributes, start, end }) => ({
+    attributes,
+    text: documentText.slice(start, end),
+  }));
+}
+
 export function extractHtmlLinks(html: string, baseUrl: string): Link[] {
-  const $ = cheerio.load(html);
   const links: Link[] = [];
   const seen = new Set<string>();
 
-  $('a[href]').each((_, element) => {
-    const $link = $(element);
-    const href = $link.attr('href');
+  for (const { attributes, text } of parseAnchors(html)) {
+    const href = attributes.get('href');
 
     if (!href) {
-      return;
+      continue;
     }
 
     const absoluteHref = resolveHref(href, baseUrl);
     if (seen.has(absoluteHref)) {
-      return;
+      continue;
     }
 
     seen.add(absoluteHref);
     links.push({
       href: absoluteHref,
-      text: $link.text().trim() || '',
-      title: $link.attr('title'),
-      ariaLabel: $link.attr('aria-label'),
-      rel: $link.attr('rel'),
-      target: $link.attr('target'),
-      classes: splitClasses($link.attr('class')),
+      text: text.trim(),
+      title: attributes.get('title'),
+      ariaLabel: attributes.get('aria-label'),
+      rel: attributes.get('rel'),
+      target: attributes.get('target'),
+      classes: splitClasses(attributes.get('class')),
     });
-  });
+  }
 
   return links;
 }

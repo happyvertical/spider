@@ -4,6 +4,9 @@ allowBuilds:
   '@biomejs/biome': true
   esbuild: true
   lefthook: true
+overrides:
+  # Optional peer that callers install themselves; do not lock it here.
+  cloakbrowser: '-'
 minimumReleaseAgeExclude:
   - '@happyvertical/cache@0.80.0'
   - '@happyvertical/utils@0.80.0'

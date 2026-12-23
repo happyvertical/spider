@@ -16,7 +16,7 @@ import type {
 
 /**
  * Simple HTTP adapter for fetching web pages
- * Uses undici for fast HTTP requests and cheerio for parsing
+ * Uses undici for fast HTTP requests and parse5 for parsing
  */
 export class SimpleAdapter implements SpiderAdapter {
   private cacheManager: CacheManager;
