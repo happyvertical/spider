@@ -1,5 +1,13 @@
 # @happyvertical/spider
 
+## 1.1.15
+
+### Patch Changes
+
+- ### Bug Fixes
+
+  - extract links with parse5 8 instead of cheerio (#112) (spider)
+
 ## 1.1.14
 
 ### Patch Changes
