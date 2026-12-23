@@ -79,6 +79,15 @@ describe('link utilities', () => {
     });
   });
 
+  it('keeps carriage returns inside tables, as browsers do', () => {
+    const links = extractHtmlLinks(
+      '<a href="/next"><table><tr><td>First</td></tr>&#13;</table>Second</a>',
+      'https://example.com/',
+    );
+
+    expect(links[0]?.text).toBe('First\rSecond');
+  });
+
   it('handles unpaired surrogates in the input', () => {
     const links = extractHtmlLinks(
       '<a href="/ok">\udc00\udc00</a>',
